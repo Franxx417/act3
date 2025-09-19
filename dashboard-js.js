@@ -357,6 +357,8 @@ class StaticWebsiteDashboard {
         const placeholder = document.getElementById(placeholderId);
         const preview = document.getElementById(previewId);
 
+        if (!upload || !placeholder || !preview) return;
+
         placeholder.addEventListener('click', () => {
             upload.click();
         });
@@ -364,6 +366,18 @@ class StaticWebsiteDashboard {
         upload.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (file) {
+                // Validate file type
+                if (!file.type.startsWith('image/')) {
+                    this.showMessage('Please select a valid image file.', 'error');
+                    return;
+                }
+                
+                // Validate file size (5MB limit)
+                if (file.size > 5 * 1024 * 1024) {
+                    this.showMessage('Image size should be less than 5MB.', 'error');
+                    return;
+                }
+                
                 const reader = new FileReader();
                 reader.onload = (e) => {
                     const dataUrl = e.target.result;
@@ -375,6 +389,11 @@ class StaticWebsiteDashboard {
                     
                     // Update live preview if open
                     this.updateLivePreview();
+                    
+                    this.showMessage(`${section.charAt(0).toUpperCase() + section.slice(1)} image updated successfully!`, 'success');
+                };
+                reader.onerror = () => {
+                    this.showMessage('Error reading image file.', 'error');
                 };
                 reader.readAsDataURL(file);
             }
@@ -388,6 +407,7 @@ class StaticWebsiteDashboard {
         b('update-stats', () => this.updateStatsSection());
         b('update-about', () => this.updateAboutSection());
         b('update-how', () => this.updateHowSection());
+        b('update-doctors', () => this.updateDoctorsSection());
         b('update-testimonials', () => this.updateTestimonialsSection());
         // Per-row stat updates
         ['1','2','3','4'].forEach(n => {
@@ -427,15 +447,61 @@ class StaticWebsiteDashboard {
     setupAutoSave() {
         const inputs = document.querySelectorAll('input, textarea');
         inputs.forEach(input => {
-            input.addEventListener('input', () => {
-                clearTimeout(this.autoSaveTimeout);
-                this.autoSaveTimeout = setTimeout(() => {
-                    this.collectCurrentData();
-                    this.saveConfig();
-                    this.updateLivePreview();
-                }, 1000);
+            const events = ['input', 'change', 'blur'];
+            events.forEach(event => {
+                input.addEventListener(event, () => {
+                    clearTimeout(this.autoSaveTimeout);
+                    this.autoSaveTimeout = setTimeout(() => {
+                        this.collectCurrentData();
+                        this.saveConfig();
+                        this.updateLivePreview();
+                        
+                        // Show brief auto-save indicator
+                        this.showAutoSaveIndicator();
+                    }, 500); // Reduced delay for more responsive updates
+                });
             });
         });
+    }
+    
+    // Show auto-save indicator
+    showAutoSaveIndicator() {
+        // Remove existing indicators
+        const existingIndicators = document.querySelectorAll('.auto-save-indicator');
+        existingIndicators.forEach(ind => ind.remove());
+        
+        // Create new indicator
+        const indicator = document.createElement('div');
+        indicator.className = 'auto-save-indicator';
+        indicator.textContent = 'Auto-saved';
+        indicator.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            z-index: 10000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        `;
+        
+        document.body.appendChild(indicator);
+        
+        // Animate in
+        setTimeout(() => {
+            indicator.style.opacity = '1';
+        }, 10);
+        
+        // Animate out and remove
+        setTimeout(() => {
+            indicator.style.opacity = '0';
+            setTimeout(() => {
+                indicator.remove();
+            }, 300);
+        }, 1500);
     }
 
     // Load current data into form fields
@@ -899,7 +965,7 @@ class StaticWebsiteDashboard {
             this.saveConfig();
             this.renderDoctorsTable();
             this.updateLivePreview();
-            this.showMessage('Doctor saved!', 'success');
+            this.showMessage('Doctor saved! Click "Update" to apply changes to the website.', 'success');
             backdrop.style.display='none'; modal.style.display='none';
         };
 
@@ -920,7 +986,7 @@ class StaticWebsiteDashboard {
         this.saveConfig();
         this.renderDoctorsTable();
         this.updateLivePreview();
-        this.showMessage('Doctor deleted.', 'success');
+        this.showMessage('Doctor deleted. Click "Update" to apply changes to the website.', 'success');
     }
 
     // ---------- Testimonials Table (CRUD + Pagination) ----------
@@ -1045,7 +1111,7 @@ class StaticWebsiteDashboard {
             this.saveConfig();
             this.renderTestimonialsTable();
             this.updateLivePreview();
-            this.showMessage('Comment saved!', 'success');
+            this.showMessage('Comment saved! Click "Update" to apply changes to the website.', 'success');
             backdrop.style.display='none'; modal.style.display='none';
         };
     }
@@ -1056,49 +1122,78 @@ class StaticWebsiteDashboard {
         this.saveConfig();
         this.renderTestimonialsTable();
         this.updateLivePreview();
-        this.showMessage('Comment deleted.', 'success');
+        this.showMessage('Comment deleted. Click "Update" to apply changes to the website.', 'success');
     }
 
     // Preview changes in new tab
     previewChanges() {
-        // Create a modified version of index.html with current config
-        const previewUrl = this.generatePreviewUrl();
-        window.open(previewUrl, '_blank');
+        // Save current configuration first
+        this.collectCurrentData();
+        this.saveConfig();
+        
+        // Simply open index.html - it will load config from localStorage
+        window.open('index.html', '_blank');
     }
 
     // Open live preview
     openLivePreview() {
+        // Save current configuration first
+        this.collectCurrentData();
+        this.saveConfig();
+        
         if (this.websiteWindow && !this.websiteWindow.closed) {
             this.websiteWindow.focus();
+            // Refresh the preview window to load latest config
+            this.websiteWindow.location.reload();
         } else {
             this.websiteWindow = window.open('index.html', 'livePreview', 'width=1200,height=800');
             
-            // Wait for the window to load, then inject our config
-            this.websiteWindow.addEventListener('load', () => {
-                this.updateLivePreview();
-            });
+            // Wait for the window to load, then send config
+            if (this.websiteWindow) {
+                this.websiteWindow.addEventListener('load', () => {
+                    setTimeout(() => {
+                        this.updateLivePreview();
+                    }, 100);
+                });
+            }
         }
     }
 
     // Update live preview window
     updateLivePreview() {
-        if (this.websiteWindow && !this.websiteWindow.closed && this.websiteWindow.document) {
+        // Always save to localStorage first
+        this.collectCurrentData();
+        this.saveConfig();
+        
+        if (this.websiteWindow && !this.websiteWindow.closed) {
             try {
-                // Inject our configuration into the live preview
+                // Try postMessage first
                 this.websiteWindow.postMessage({
                     type: 'UPDATE_CONTENT',
                     config: this.contentConfig
                 }, '*');
+                
+                // Also try to trigger a reload if postMessage might not work
+                setTimeout(() => {
+                    if (this.websiteWindow && !this.websiteWindow.closed) {
+                        try {
+                            this.websiteWindow.location.reload();
+                        } catch (e) {
+                            console.log('Could not reload preview window, but config is saved');
+                        }
+                    }
+                }, 100);
             } catch (error) {
-                console.log('Live preview not ready yet');
+                console.log('PostMessage failed, config saved to localStorage for next page load');
+                // If postMessage fails, the page will load config from localStorage on next reload
             }
         }
     }
 
-    // Generate preview URL with embedded config
+    // Generate preview URL (simplified - uses localStorage instead of URL params)
     generatePreviewUrl() {
-        const config = encodeURIComponent(JSON.stringify(this.contentConfig));
-        return `index.html?config=${config}`;
+        // No longer needed since we use localStorage, but keeping for compatibility
+        return 'index.html';
     }
 
     // Show success/error messages

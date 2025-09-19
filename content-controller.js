@@ -81,6 +81,8 @@ class ContentController {
     // Apply configuration to the website
     applyConfig() {
         if (!this.config) return;
+        
+        console.log('Applying configuration to website:', this.config);
 
         this.updateHeroSection();
         this.updateStatsSection();
@@ -88,6 +90,9 @@ class ContentController {
         this.updateHowSection();
         this.updateDoctorsSection();
         this.updateTestimonialsSection();
+        
+        // Trigger a custom event to notify that content has been updated
+        window.dispatchEvent(new CustomEvent('contentUpdated', { detail: this.config }));
     }
 
     // Update Hero Section
@@ -127,6 +132,9 @@ class ContentController {
         const imageElement = document.querySelector('#banner .hero-img');
         if (imageElement && hero.image) {
             imageElement.src = hero.image;
+            imageElement.onerror = function() {
+                this.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDQwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmNWY3ZmIiLz48dGV4dCB4PSIyMDAiIHk9IjE1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE4IiBmaWxsPSIjNjk3NTg2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iMC4zZW0iPkhlcm8gSW1hZ2U8L3RleHQ+PC9zdmc+';
+            };
         }
     }
 
@@ -194,6 +202,9 @@ class ContentController {
         const imageElement = document.querySelector('#about .about-img');
         if (imageElement && about.image) {
             imageElement.src = about.image;
+            imageElement.onerror = function() {
+                this.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDQwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmNWY3ZmIiLz48dGV4dCB4PSIyMDAiIHk9IjE1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE4IiBmaWxsPSIjNjk3NTg2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iMC4zZW0iPkFib3V0IEltYWdlPC90ZXh0Pjwvc3ZnPg==';
+            };
         }
     }
 
@@ -246,26 +257,41 @@ class ContentController {
             subtitleElement.textContent = doctors.subtitle;
         }
 
-        // Update individual doctors (first two)
+        // Update doctors grid with dynamic content
         if (doctors.doctors && Array.isArray(doctors.doctors)) {
-            const doctorElements = document.querySelectorAll('#doctors .doctor-card');
-            doctors.doctors.forEach((doctor, index) => {
-                if (doctorElements[index] && index < doctorElements.length) {
-                    const nameElement = doctorElements[index].querySelector('h4');
-                    const specialtyElement = doctorElements[index].querySelector('.specialty');
-                    const descElement = doctorElements[index].querySelector('.desc');
+            const doctorsGrid = document.querySelector('#doctors .doctors-grid');
+            if (doctorsGrid) {
+                // Clear existing content
+                doctorsGrid.innerHTML = '';
+                
+                // Create doctor cards dynamically
+                doctors.doctors.forEach((doctor, index) => {
+                    const doctorCard = document.createElement('article');
+                    doctorCard.className = 'doctor-card';
                     
-                    if (nameElement && doctor.name) {
-                        nameElement.textContent = doctor.name;
-                    }
-                    if (specialtyElement && doctor.specialty) {
-                        specialtyElement.textContent = `(${doctor.specialty})`;
-                    }
-                    if (descElement && doctor.description) {
-                        descElement.textContent = doctor.description;
-                    }
-                }
-            });
+                    // Generate stars based on rating
+                    const stars = '★'.repeat(Math.min(Math.max(doctor.rating || 5, 1), 5));
+                    
+                    doctorCard.innerHTML = `
+                        <img class="doctor-img" src="${doctor.image || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgdmlld0JveD0iMCAwIDEyOCAxMjgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHJ4PSIxMiIgZmlsbD0iI2Y1ZjdmYiIvPjxjaXJjbGUgY3g9IjY0IiBjeT0iNDgiIHI9IjI2IiBmaWxsPSIjYjljN2Q2Ii8+PHJlY3QgeD0iMjQiIHk9IjgwIiB3aWR0aD0iODAiIGhlaWdodD0iMzIiIHJ4PSIxNiIgZmlsbD0iI2I5YzdkNiIvPjwvc3ZnPg=='}" alt="${doctor.name || 'Doctor'}" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgdmlld0JveD0iMCAwIDEyOCAxMjgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHJ4PSIxMiIgZmlsbD0iI2Y1ZjdmYiIvPjxjaXJjbGUgY3g9IjY0IiBjeT0iNDgiIHI9IjI2IiBmaWxsPSIjYjljN2Q2Ii8+PHJlY3QgeD0iMjQiIHk9IjgwIiB3aWR0aD0iODAiIGhlaWdodD0iMzIiIHJ4PSIxNiIgZmlsbD0iI2I5YzdkNiIvPjwvc3ZnPg=='">
+                        <div class="doctor-info">
+                            <h4>${doctor.name || 'Doctor Name'}</h4>
+                            <p class="specialty">(${doctor.specialty || 'Specialist'})</p>
+                            <div class="stars">${stars}</div>
+                            <p class="desc">${doctor.description || 'Professional medical practitioner.'}</p>
+                        </div>
+                        <div class="doctor-actions">
+                            <button class="btn btn-primary">Book Now</button>
+                            <button class="btn btn-ghost">View Details</button>
+                        </div>
+                    `;
+                    
+                    doctorsGrid.appendChild(doctorCard);
+                });
+                
+                // Re-bind doctor card buttons
+                this.bindDoctorButtons();
+            }
         }
     }
 
@@ -281,26 +307,63 @@ class ContentController {
             titleElement.innerHTML = testimonials.title.replace(' about', '<br/>about');
         }
 
-        // Update individual testimonials (first two)
+        // Update testimonials grid with dynamic content
         if (testimonials.testimonials && Array.isArray(testimonials.testimonials)) {
-            const testimonialElements = document.querySelectorAll('#testimonials .t-card');
-            testimonials.testimonials.forEach((testimonial, index) => {
-                if (testimonialElements[index] && index < testimonialElements.length) {
-                    const titleElement = testimonialElements[index].querySelector('.t-title');
-                    const bodyElement = testimonialElements[index].querySelector('.t-body');
-                    const authorElement = testimonialElements[index].querySelector('.t-author');
+            const testimonialsGrid = document.querySelector('#testimonials .t-grid');
+            if (testimonialsGrid) {
+                // Clear existing content
+                testimonialsGrid.innerHTML = '';
+                
+                // Create testimonial cards dynamically
+                testimonials.testimonials.forEach((testimonial, index) => {
+                    const testimonialCard = document.createElement('article');
+                    testimonialCard.className = 't-card';
                     
-                    if (titleElement && testimonial.title) {
-                        titleElement.textContent = testimonial.title;
-                    }
-                    if (bodyElement && testimonial.body) {
-                        bodyElement.textContent = testimonial.body;
-                    }
-                    if (authorElement && testimonial.author) {
-                        authorElement.textContent = testimonial.author;
-                    }
-                }
+                    // Generate stars based on rating
+                    const stars = '★'.repeat(Math.min(Math.max(testimonial.rating || 5, 1), 5));
+                    
+                    testimonialCard.innerHTML = `
+                        <h3 class="t-title">${testimonial.title || 'Great Experience'}</h3>
+                        <p class="t-body">${testimonial.body || 'Excellent service and professional care.'}</p>
+                        <div class="t-footer">
+                            <div class="t-stars">${stars}</div>
+                            <p class="t-author">${testimonial.author || 'Anonymous'}</p>
+                        </div>
+                    `;
+                    
+                    testimonialsGrid.appendChild(testimonialCard);
+                });
+            }
+        }
+    }
+
+    // Bind doctor card buttons
+    bindDoctorButtons() {
+        // Wire doctor card buttons
+        document.querySelectorAll('#doctors .doctor-actions .btn-primary').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.smoothScrollTo('#how');
             });
+        });
+        document.querySelectorAll('#doctors .doctor-actions .btn-ghost').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                alert('Doctor details coming soon.');
+            });
+        });
+        
+        // Handle image loading errors for doctor images
+        document.querySelectorAll('#doctors .doctor-img').forEach(img => {
+            // Image error handling is already included in the onerror attribute
+        });
+    }
+
+    // Smooth scroll helper
+    smoothScrollTo(selector) {
+        const element = document.querySelector(selector);
+        if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     }
 
