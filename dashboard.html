@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Dashboard - E-Consultation Editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h1>Dashboard</h1>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-section="hero">
+                    <a href="#hero">Hero</a>
+                </li>
+                <li class="nav-item" data-section="stats">
+                    <a href="#stats">Stats</a>
+                </li>
+                <li class="nav-item" data-section="about">
+                    <a href="#about">About Us</a>
+                </li>
+                <li class="nav-item" data-section="how">
+                    <a href="#how">How it Works</a>
+                </li>
+                <li class="nav-item" data-section="doctors">
+                    <a href="#doctors">Best Doctors</a>
+                </li>
+                <li class="nav-item" data-section="testimonials">
+                    <a href="#testimonials">What Clients Say</a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Hero Section Editor -->
+            <div class="section-editor active" id="hero-editor">
+                <div class="editor-header">
+                    <h2>Modify Hero/Banner Section</h2>
+                </div>
+                
+                <div class="editor-content">
+                    <div class="editor-row">
+                        <div class="editor-col">
+                            <h3>Upload Banner Image</h3>
+                            <div class="file-upload-area">
+                                <input type="file" id="hero-image-upload" accept="image/*" style="display: none;">
+                                <div class="upload-placeholder" id="hero-upload-placeholder">
+                                    <img id="hero-preview" src="images/image 1.png" alt="Hero Image Preview">
+                                    <div class="upload-overlay">
+                                        <span>Choose File</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="editor-col">
+                            <h3>Banner Description</h3>
+                            <div class="form-group">
+                                <label for="hero-title">Main Title</label>
+                                <input type="text" id="hero-title" value="Our Best Doctors Online" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="hero-subtitle">Subtitle</label>
+                                <textarea id="hero-subtitle" class="form-textarea" rows="4">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="hero-button-text">Button Text</label>
+                                <input type="text" id="hero-button-text" value="Schedule Appointment" class="form-input">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="editor-actions">
+                        <button class="btn btn-primary" id="update-hero">Update</button>
+                        <button class="btn btn-secondary" id="preview-changes">Preview Changes</button>
+                        <button class="btn btn-secondary" id="live-preview">Live Preview</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Section Editor -->
+            <div class="section-editor" id="stats-editor">
+                <div class="editor-header">
+                    <h2>Modify Stats Section</h2>
+                </div>
+                
+                <div class="editor-content">
+                    <div class="form-group">
+                        <label for="stats-title">Section Title</label>
+                        <input type="text" id="stats-title" value="Our Stats show that we've Happy Patients" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="stats-subtitle">Section Subtitle</label>
+                        <input type="text" id="stats-subtitle" value="And excellence partiality estimating terminated day everything." class="form-input">
+                    </div>
+                    
+                    <div class="stats-row-editor">
+                        <div class="stat-row">
+                            <div class="stat-label">Stat 1</div>
+                            <input type="text" id="stat1-value" value="25,356" class="stat-value-input">
+                            <input type="text" id="stat1-label" value="Patients Served" class="stat-label-input">
+                            <button class="btn btn-primary" data-stat-index="0" id="update-stat-1">Update</button>
+                        </div>
+                        <div class="stat-row">
+                            <div class="stat-label">Stat 2</div>
+                            <input type="text" id="stat2-value" value="6,050" class="stat-value-input">
+                            <input type="text" id="stat2-label" value="Consultations this week" class="stat-label-input">
+                            <button class="btn btn-primary" data-stat-index="1" id="update-stat-2">Update</button>
+                        </div>
+                        <div class="stat-row">
+                            <div class="stat-label">Stat 3</div>
+                            <input type="text" id="stat3-value" value="21" class="stat-value-input">
+                            <input type="text" id="stat3-label" value="Locations" class="stat-label-input">
+                            <button class="btn btn-primary" data-stat-index="2" id="update-stat-3">Update</button>
+                        </div>
+                        <div class="stat-row">
+                            <div class="stat-label">Stat 4</div>
+                            <input type="text" id="stat4-value" value="95%" class="stat-value-input">
+                            <input type="text" id="stat4-label" value="Success Rate" class="stat-label-input">
+                            <button class="btn btn-primary" data-stat-index="3" id="update-stat-4">Update</button>
+                        </div>
+                    </div>
+                    
+                    <div class="editor-actions">
+                        <button class="btn btn-primary" id="update-stats">Update</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- About Section Editor -->
+            <div class="section-editor" id="about-editor">
+                <div class="editor-header">
+                    <h2>Modify About Us Section</h2>
+                </div>
+                
+                <div class="editor-content">
+                    <div class="editor-row">
+                        <div class="editor-col">
+                            <div class="form-group">
+                                <label for="about-title">Section Title</label>
+                                <input type="text" id="about-title" value="We are committed to providing world-class healthcare services." class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="about-description1">First Paragraph</label>
+                                <textarea id="about-description1" class="form-textarea" rows="4">We provide innovative online consultation services. Our experienced doctors and medical professionals ensure you receive the best possible care from the comfort of your home.</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="about-description2">Second Paragraph</label>
+                                <textarea id="about-description2" class="form-textarea" rows="4">With years of experience in telemedicine, we have helped thousands of patients get timely advice, prescriptions, and follow-up care. Connect with qualified providers available 24/7 to address your concerns.</textarea>
+                            </div>
+                        </div>
+                        <div class="editor-col">
+                            <h3>Upload About Image</h3>
+                            <div class="file-upload-area">
+                                <input type="file" id="about-image-upload" accept="image/*" style="display: none;">
+                                <div class="upload-placeholder" id="about-upload-placeholder">
+                                    <img id="about-preview" src="images/mask group.png" alt="About Image Preview">
+                                    <div class="upload-overlay">
+                                        <span>Choose File</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="editor-actions">
+                        <button class="btn btn-primary" id="update-about">Update</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How it Works Section Editor -->
+            <div class="section-editor" id="how-editor">
+                <div class="editor-header">
+                    <h2>Modify How it Works Section</h2>
+                </div>
+                
+                <div class="editor-content">
+                    <div class="form-group">
+                        <label for="how-title">Section Title</label>
+                        <input type="text" id="how-title" value="We have been providing great health solutions service." class="form-input">
+                    </div>
+                    
+                    <div class="steps-row-editor">
+                        <div class="step-row">
+                            <div class="step-number">01</div>
+                            <input type="text" id="step1-title" value="Create Account" class="step-title-input">
+                            <input type="text" id="step1-desc" value="Latter person am secure of estate genius at." class="step-desc-input">
+                            <button class="btn btn-primary" data-step-index="0" id="update-step-1">Update</button>
+                        </div>
+                        <div class="step-row">
+                            <div class="step-number">02</div>
+                            <input type="text" id="step2-title" value="Search Doctor" class="step-title-input">
+                            <input type="text" id="step2-desc" value="Latter person am secure of estate genius at." class="step-desc-input">
+                            <button class="btn btn-primary" data-step-index="1" id="update-step-2">Update</button>
+                        </div>
+                        <div class="step-row">
+                            <div class="step-number">03</div>
+                            <input type="text" id="step3-title" value="Schedule Appointment" class="step-title-input">
+                            <input type="text" id="step3-desc" value="Latter person am secure of estate genius at." class="step-desc-input">
+                            <button class="btn btn-primary" data-step-index="2" id="update-step-3">Update</button>
+                        </div>
+                        <div class="step-row">
+                            <div class="step-number">04</div>
+                            <input type="text" id="step4-title" value="Start Consultation" class="step-title-input">
+                            <input type="text" id="step4-desc" value="Latter person am secure of estate genius at." class="step-desc-input">
+                            <button class="btn btn-primary" data-step-index="3" id="update-step-4">Update</button>
+                        </div>
+                    </div>
+                    
+                    <div class="editor-actions">
+                        <button class="btn btn-primary" id="update-how">Update</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Doctors Section Editor -->
+            <div class="section-editor" id="doctors-editor">
+                <div class="editor-header">
+                    <h2>Modify Best Doctors Section</h2>
+                </div>
+                
+                <div class="editor-content">
+                    <div class="form-group">
+                        <label for="doctors-title">Section Title</label>
+                        <input type="text" id="doctors-title" value="Our Best Doctors" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="doctors-subtitle">Section Subtitle</label>
+                        <input type="text" id="doctors-subtitle" value="Beyond genius rarely enough passed is up." class="form-input">
+                    </div>
+
+                    <div class="table-toolbar">
+                        <div class="left-tools">
+                            <label>Show
+                                <select id="doctors-page-size">
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
+                                    <option value="20">20</option>
+                                </select>
+                                entries
+                            </label>
+                        </div>
+                        <div class="right-tools">
+                            <button class="btn btn-success" id="add-doctor">Add New Doctor</button>
+                            <label>Search: <input type="search" id="doctors-search" class="form-input small"></label>
+                        </div>
+                    </div>
+
+                    <div id="doctors-table" class="data-table"></div>
+                    <div id="doctors-pagination" class="pagination"></div>
+                </div>
+            </div>
+
+            <!-- Testimonials Section Editor -->
+            <div class="section-editor" id="testimonials-editor">
+                <div class="editor-header">
+                    <h2>Modify What Clients Say Section</h2>
+                </div>
+                
+                <div class="editor-content">
+                    <div class="form-group">
+                        <label for="testimonials-title">Section Title</label>
+                        <input type="text" id="testimonials-title" value="What Clients say about Us" class="form-input">
+                    </div>
+
+                    <div class="table-toolbar">
+                        <div class="left-tools">
+                            <label>Show
+                                <select id="t-page-size">
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
+                                    <option value="20">20</option>
+                                </select>
+                                entries
+                            </label>
+                        </div>
+                        <div class="right-tools">
+                            <button class="btn btn-success" id="add-testimonial">Add New Comment</button>
+                            <label>Search: <input type="search" id="t-search" class="form-input small"></label>
+                        </div>
+                    </div>
+
+                    <div id="testimonials-table" class="data-table"></div>
+                    <div id="t-pagination" class="pagination"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-backdrop" class="modal-backdrop" style="display:none"></div>
+    <div id="doctor-modal" class="modal" style="display:none">
+        <div class="modal-content">
+            <h3 id="doctor-modal-title">Add Doctor</h3>
+            <div class="form-group"><label>Name</label><input id="doc-name" class="form-input" type="text"></div>
+            <div class="form-group"><label>Qualification</label><input id="doc-qual" class="form-input" type="text"></div>
+            <div class="form-group"><label>Rating (1-5)</label><input id="doc-rating" class="form-input" type="number" min="1" max="5" value="5"></div>
+            <div class="form-group"><label>Description</label><textarea id="doc-desc" class="form-textarea" rows="3"></textarea></div>
+            <div class="form-group">
+                <label>Image</label>
+                <input type="file" id="doc-image-upload" accept="image/*">
+                <img id="doc-image-preview" alt="preview" style="display:block;max-width:160px;margin-top:10px"/>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="close-doctor-modal">Cancel</button>
+                <button class="btn btn-primary" id="save-doctor">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="t-modal" class="modal" style="display:none">
+        <div class="modal-content">
+            <h3 id="t-modal-title">Add Comment</h3>
+            <div class="form-group"><label>Title</label><input id="t-title" class="form-input" type="text"></div>
+            <div class="form-group"><label>Description</label><textarea id="t-body" class="form-textarea" rows="3"></textarea></div>
+            <div class="form-group"><label>Author</label><input id="t-author" class="form-input" type="text"></div>
+            <div class="form-group"><label>Rating (1-5)</label><input id="t-rating" class="form-input" type="number" min="1" max="5" value="5"></div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="close-t-modal">Cancel</button>
+                <button class="btn btn-primary" id="save-testimonial">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="dashboard-js.js"></script>
+</body>
+</html>
